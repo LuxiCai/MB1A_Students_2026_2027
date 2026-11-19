@@ -1,0 +1,48 @@
+---
+title: "prac3_exercises"
+author: "Luxi Cai"
+---
+
+```{r}
+set.seed(42)
+```
+
+```{r}
+for (i in seq_len(20)){
+  j <- i^3
+  print(j)
+}
+```
+
+
+
+```{r}
+print(paste(sample(letters, 5, replace = TRUE), collapse=""))
+```
+
+
+```{r}
+library(tidyverse)
+library(gt)
+set.seed(42)
+```
+
+
+```{r}
+breakfast <- c("eggs", "bacon", "sausages", "toast")
+nums <- seq_len(5)
+
+break_df <- tibble()
+
+for (i in seq_len(10)){
+  item <- sample(breakfast, size = 1)
+  num <- sample(nums, size = 1)
+  row <- tibble(
+    item = item, 
+    count = num
+  )
+  break_df <- bind_rows(break_df, row)
+}
+gt(break_df)
+```
+
