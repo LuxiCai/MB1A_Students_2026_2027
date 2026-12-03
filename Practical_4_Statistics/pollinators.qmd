@@ -160,4 +160,45 @@ print(prop_var)
 ```{r}
 print(summary(lm_ht))
 ```
+```{r}
+ggplot(
+  site_metadata, 
+  aes(
+    x = dominant_family, y = mean_insect_mass,
+    fill = dominant_family
+  )
+) + 
+  geom_boxplot() + 
+  ggtitle("Mean insect mass at sites dominated by different insect families - Observed") + 
+  xlab("Insect Family") + 
+  ylab("Mean insect mass (g)") + 
+  theme_minimal()
+```
+
+```{r}
+lm_mass_domfam <- lm(mean_insect_mass ~ dominant_family, data = site_metadata)
+summary(lm_mass_domfam)
+```
+
+```{r}
+anova_mass_domfam <- anova(lm_mass_domfam)
+print(anova_mass_domfam)
+```
+```{r}
+lm_domfam_habitat_mass <- lm(mean_insect_mass ~ dominant_family + broad_habitat, data = site_metadata)
+anova_domfam_habitat_mass <- anova(lm_domfam_habitat_mass)
+
+print(anova_domfam_habitat_mass)
+```
+
+```{r}
+# Fit the model
+mass_fam_flower_lm <- lm(mean_insect_mass ~ dominant_family * dominant_flower_order,
+  data = site_metadata
+)
+# Run the ANOVA
+mass_fam_flower_anova <- anova(mass_fam_flower_lm)
+
+print(mass_fam_flower_anova)
+```
 
