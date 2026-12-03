@@ -114,4 +114,50 @@ ggplot(
     ylab("Minimum temperature (°C)") + 
     theme_minimal()
 ```
+```{r}
+ttest_ht_temp <- t.test(min_temp_coldest_month ~ detected, 
+  data = ht_temp_df,
+  var.equal = TRUE
+  )
+
+print(ttest_ht_temp)
+```
+```{r}
+gt(ht_temp_summ |> select(detected, mean))
+```
+
+```{r}
+diff <- pull(present, mean) - pull(absent, mean)
+print(diff)
+```
+```{r}
+lm_ht <- lm(min_temp_coldest_month ~ detected,
+            data = ht_temp_df
+            )
+```
+
+
+```{r}
+summ_lm_ht <- summary(lm_ht)
+print(summ_lm_ht)
+```
+```{r}
+ci <- confint(lm_ht)
+print(ci)
+```
+
+```{r}
+anova_lm <- anova(lm_ht)
+anova_lm
+```
+```{r}
+SS_model <- anova_lm["detected", "Sum Sq"]
+SS_res <- anova_lm["Residuals", "Sum Sq"]
+
+prop_var <- SS_model / (SS_res + SS_model)
+print(prop_var)
+```
+```{r}
+print(summary(lm_ht))
+```
 
