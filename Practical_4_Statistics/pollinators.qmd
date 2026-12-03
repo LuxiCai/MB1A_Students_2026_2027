@@ -201,4 +201,129 @@ mass_fam_flower_anova <- anova(mass_fam_flower_lm)
 
 print(mass_fam_flower_anova)
 ```
+```{r}
+ggplot(
+  site_metadata,
+  aes(
+    x = annual_mean_temp,
+    y = annual_total_prec
+  )
+) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  ggtitle("Annual mean temperature vs annual total precipitation - Observed") +
+  xlab("Annual mean temperature (°C)") +
+  ylab("Annual total precipitation (mm)") +
+  theme_minimal()
+```
+
+
+```{r}
+lm_temp_prec <- lm(annual_total_prec ~ annual_mean_temp, data = site_metadata)
+summ_lm_temp_prec <- summary(lm_temp_prec)
+print(summ_lm_temp_prec)
+```
+```{r}
+site_metadata_cent <- site_metadata |>
+  mutate(
+    annual_mean_temp_cent = annual_mean_temp - mean(annual_mean_temp),
+    elevation_cent = elevation - mean(elevation)
+  )
+```
+
+```{r}
+site_metadata_cent_long <- site_metadata_cent |>
+  select(annual_mean_temp_cent, annual_mean_temp,
+         elevation_cent, elevation) |>
+  pivot_longer(
+    cols = everything(),
+    names_to = "variable",
+    values_to = "value"
+  )
+
+ggplot(
+  site_metadata_cent_long,
+  aes(x = value)
+) +
+  geom_histogram(bins = 20) +
+  facet_wrap(~variable, scales = "free_x") +
+  ggtitle("Annual Mean Temperature and Elevation - Before and After Centering") +
+  xlab("Measurement") +
+  ylab("Number of sites") +
+  theme_minimal()
+```
+
+```{r}
+# Extract relevant columns and convert to long format
+elev_temp_long <- site_metadata |>
+  select(
+    x1km_square, annual_total_prec,
+    annual_mean_temp, elevation
+  ) |>
+  pivot_longer(
+    c(
+      annual_mean_temp,
+      elevation
+    ),
+    names_to = "variable",
+    values_to = "value"
+  )
+
+# Plot
+ggplot(
+  elev_temp_long,
+  aes(
+    x = value,
+    y = annual_total_prec
+  )
+) +
+  geom_point() +
+  facet_wrap(~variable, scales = "free_x") +
+  geom_smooth(method = "lm") +
+  ggtitle("Annual mean temperature or elevation vs annual total precipitation - Observed") +
+  xlab("Measurement") +
+  ylab("Annual total precipitation (mm)") +
+  theme_minimal()
+```
+
+```{r}
+lm_elev_temp <- lm(annual_total_prec ~ annual_mean_temp_cent * elevation_cent, data = site_metadata_cent)
+summ_lm_elev_temp <- summary(lm_elev_temp)
+print(summ_lm_elev_temp)
+```
+```{r}
+country_habitat_counts <- site_metadata |>
+  count(land_cover, country)
+
+gt(country_habitat_counts)
+```
+
+```{r}
+ggplot(
+  country_habitat_counts,
+  aes(x = country, y = n, fill = land_cover)
+) +
+  geom_col() +
+  ggtitle("Land cover by country - Observed") +
+  xlab("Country") +
+  ylab("Number of sites") +
+  theme_minimal()
+```
+
+```{r}
+cont_table_country_habitat <- xtabs(
+  ~ country + land_cover,
+  data = site_metadata
+)
+print(cont_table_country_habitat)
+```
+
+```{r}
+chisq_country_habitat <- chisq.test(cont_table_country_habitat)
+print(chisq_country_habitat)
+```
+
+```{r}
+print(chisq_country_habitat$expected)
+```
 
