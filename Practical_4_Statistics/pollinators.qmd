@@ -1,0 +1,117 @@
+---
+title: "pollinators"
+author: "Luxi Cai"
+---
+```{r}
+library(tidyverse)
+library(gt)
+set.seed(42)
+```
+```{r}
+insect_counts <- read_csv("data/insect_counts.csv")
+flower_counts <- read_csv("data/flower_counts.csv")
+site_metadata <- read_csv("data/site_metadata.csv")
+```
+```{r}
+site_count <- nrow(site_metadata)
+print(site_count)
+```
+```{r}
+total_insect_obs <- insect_counts |>
+  pull(n_observed) |>
+  sum()
+
+print(total_insect_obs)
+```
+```{r}
+insect_totals <- insect_counts |>
+  group_by(species) |>
+  summarise(n_obs = sum(n_observed))
+
+insect_totals <- insect_totals |>
+  arrange(desc(n_obs))
+
+gt(head(insect_totals))
+```
+
+```{r}
+site_metadata_exp <- site_metadata |>
+  mutate(Is_England = country == "England")
+gt(head(site_metadata_exp))
+```
+
+
+```{r}
+# Fixed value
+site_metadata_exp <- site_metadata_exp |>
+  mutate(new_col_2 = "hello")
+
+gt(head(site_metadata_exp))
+```
+
+```{r}
+ht_counts <- insect_counts |>
+  filter(species == "Halictus tumulorum")
+gt(head(ht_counts))
+```
+
+```{r}
+ht_df <- ht_counts |> 
+  mutate(detected = n_observed > 0)
+```
+
+```{r}
+ht_df <- ht_df |> 
+  inner_join(site_metadata)
+
+gt(head(ht_df))
+```
+
+```{r}
+write_csv(ht_df, "output/ht_df.csv")
+```
+
+```{r}
+ht_temp_df <- ht_df |>
+  select(x1km_square, detected, min_temp_coldest_month)
+
+gt(head(ht_temp_df))
+```
+
+```{r}
+ht_temp_summ <- ht_temp_df |>
+  group_by(detected) |>
+  summarise(
+    mean = mean(min_temp_coldest_month),
+    sd = sd(min_temp_coldest_month),
+    count = n()
+  )
+
+# Separate present and absent sites
+present <- ht_temp_summ |>
+  filter(detected == TRUE)
+
+absent <- ht_temp_summ |>
+  filter(detected == FALSE)
+
+gt(ht_temp_summ)
+```
+
+```{r}
+gt(present)
+```
+
+```{r}
+gt(absent)
+```
+```{r}
+ggplot(
+  ht_df, 
+  aes(x = detected, y = min_temp_coldest_month, fill = detected)) +
+    geom_boxplot()+
+    ggtitle("MInimum Temperature with and without H. tumulorum - Observed")+
+    xlab("Presence of H. tumulorum") + 
+    ylab("Minimum temperature (°C)") + 
+    theme_minimal()
+```
+
